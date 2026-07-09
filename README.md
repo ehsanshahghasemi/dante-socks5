@@ -30,7 +30,9 @@ Fast IP Discovery: Automatically fetches both public IPv4 and IPv6 addresses.
 
 You can copy the entire command below with one click using the copy button on the top right of the box:
 
-curl -sL [https://raw.githubusercontent.com/ehsanshahghasemi/dante-socks5/main/pro](https://raw.githubusercontent.com/ehsanshahghasemi/dante-socks5/main/pro) -o pro && chmod +x pro && mv pro /usr/local/bin/ && pro
+```bash
+curl -sL https://raw.githubusercontent.com/ehsanshahghasemi/dante-socks5/main/pro -o pro && chmod +x pro && mv pro /usr/local/bin/ && pro
+```
 
 
 💻 How to Run in the Future
@@ -76,7 +78,9 @@ CentOS / RHEL / Rocky Linux / AlmaLinux / Fedora
 
 می‌توانید کل دستور زیر را با یک کلیک از طریق دکمه کپی در گوشه سمت راست کادر کپی کنید:
 
-curl -sL [https://raw.githubusercontent.com/ehsanshahghasemi/dante-socks5/main/pro](https://raw.githubusercontent.com/ehsanshahghasemi/dante-socks5/main/pro) -o pro && chmod +x pro && mv pro /usr/local/bin/ && pro
+```bash
+curl -sL https://raw.githubusercontent.com/ehsanshahghasemi/dante-socks5/main/pro -o pro && chmod +x pro && mv pro /usr/local/bin/ && pro
+```
 
 
 💻 نحوه اجرا در دفعات بعدی

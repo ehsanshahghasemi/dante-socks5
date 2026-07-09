@@ -318,7 +318,7 @@ while true; do
     echo -e "5) ${RED}Exit${NC}"
     echo -e "${CYAN}====================================${NC}"
     
-    local main_choice=""
+    main_choice=""
     if ! read -p "Please select an option [1-5]: " main_choice < /dev/tty; then
         echo -e "${RED}Error: Input error occurred. Exiting...${NC}"
         exit 1
@@ -335,7 +335,7 @@ while true; do
             delete_proxy_user
             ;;
         4)
-            local confirm=""
+            confirm=""
             read -p "Are you sure you want to reinstall and reconfigure proxy? (y/n): " confirm < /dev/tty
             if [[ "$confirm" == "y" || "$confirm" == "Y" ]]; then
                 install_dante

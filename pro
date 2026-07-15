@@ -78,12 +78,27 @@ install_dante() {
         exit 1
     fi
 
-    # Scan for an open port starting from 1080
-    PORT=1080
-    while ss -tuln | grep -qE "(:$PORT\b)"; do
-        PORT=$((PORT + 1))
-    done
-    echo -e "${GREEN}Available port found: $PORT${NC}"
+    # Ask for custom port or auto-assign
+    read -p "Enter a custom port [Press Enter to auto-assign from 1080]: " CUSTOM_PORT < /dev/tty
+    if [ -z "$CUSTOM_PORT" ]; then
+        PORT=1080
+        while ss -tuln | grep -qE "(:$PORT\b)"; do
+            PORT=$((PORT + 1))
+        done
+        echo -e "${GREEN}Auto-assigned available port: $PORT${NC}"
+    else
+        if [[ "$CUSTOM_PORT" =~ ^[0-9]+$ ]] && [ "$CUSTOM_PORT" -ge 1 ] && [ "$CUSTOM_PORT" -le 65535 ]; then
+            PORT=$CUSTOM_PORT
+            echo -e "${GREEN}Using custom port: $PORT${NC}"
+        else
+            echo -e "${RED}Invalid port! Auto-assigning instead...${NC}"
+            PORT=1080
+            while ss -tuln | grep -qE "(:$PORT\b)"; do
+                PORT=$((PORT + 1))
+            done
+            echo -e "${GREEN}Auto-assigned available port: $PORT${NC}"
+        fi
+    fi
 
     INTERFACE=$(ip route show default | awk '/default/ {print $5}')
 
@@ -296,6 +311,48 @@ delete_proxy_user() {
     sleep 2
 }
 
+# Completely uninstall Dante and remove all proxy users
+uninstall_dante() {
+    clear
+    echo -e "${CYAN}====================================${NC}"
+    echo -e "${RED}     COMPLETELY UNINSTALL DANTE     ${NC}"
+    echo -e "${CYAN}====================================${NC}"
+    local confirm=""
+    read -p "Are you sure you want to remove Dante proxy and ALL created users? (y/n): " confirm < /dev/tty
+    if [[ "$confirm" == "y" || "$confirm" == "Y" ]]; then
+        echo -e "${YELLOW}Stopping and disabling service...${NC}"
+        systemctl stop "$SERVICE_NAME" 2>/dev/null
+        systemctl disable "$SERVICE_NAME" 2>/dev/null
+        
+        echo -e "${YELLOW}Removing packages...${NC}"
+        if [[ "$OS" == "ubuntu" || "$OS" == "debian" ]]; then
+            apt-get remove --purge dante-server -y
+        elif [[ "$OS" == "centos" || "$OS" == "rhel" || "$OS" == "rocky" || "$OS" == "almalinux" || "$OS" == "fedora" ]]; then
+            yum remove dante-server -y
+        fi
+        
+        echo -e "${YELLOW}Removing configuration and user list...${NC}"
+        rm -f "$CONF_FILE"
+        
+        # Delete system users created for proxy to clean up the server
+        if [ -f "$USER_LIST_FILE" ]; then
+            while IFS=: read -r user pass; do
+                if [ -n "$user" ]; then
+                    userdel "$user" 2>/dev/null
+                fi
+            done < "$USER_LIST_FILE"
+            rm -f "$USER_LIST_FILE"
+        fi
+        
+        echo -e "${GREEN}Dante Proxy has been completely removed from the system!${NC}"
+        sleep 2
+        exit 0
+    else
+        echo -e "${YELLOW}Uninstallation cancelled.${NC}"
+        sleep 1.5
+    fi
+}
+
 # Initial Startup Setup & Validation Checks
 if is_installed; then
     echo -e "${GREEN}Dante Proxy is already installed and active. Entering management menu...${NC}"
@@ -314,12 +371,13 @@ while true; do
     echo -e "1) ${BLUE}Create New User${NC} (Random or Custom)"
     echo -e "2) ${BLUE}Show All Users List${NC}"
     echo -e "3) ${BLUE}Delete a Specific User${NC}"
-    echo -e "4) ${YELLOW}Reinstall / Auto Change Port${NC}"
-    echo -e "5) ${RED}Exit${NC}"
+    echo -e "4) ${YELLOW}Reinstall / Change Port${NC}"
+    echo -e "5) ${RED}Completely Uninstall Dante${NC}"
+    echo -e "6) ${RED}Exit${NC}"
     echo -e "${CYAN}====================================${NC}"
     
     main_choice=""
-    if ! read -p "Please select an option [1-5]: " main_choice < /dev/tty; then
+    if ! read -p "Please select an option [1-6]: " main_choice < /dev/tty; then
         echo -e "${RED}Error: Input error occurred. Exiting...${NC}"
         exit 1
     fi
@@ -345,6 +403,9 @@ while true; do
             fi
             ;;
         5)
+            uninstall_dante
+            ;;
+        6)
             echo -e "${GREEN}Exiting SOCKS5 Manager. Have a nice day!${NC}"
             exit 0
             ;;
